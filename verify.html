@@ -113,7 +113,7 @@
     import { db } from './js/firebase-config.js';
     import {
       doc,
-      writeBatch,
+      updateDoc,
       serverTimestamp,
     } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 
@@ -145,29 +145,14 @@
 
       try {
         // firestore.rules checks the token against the dedication id and
-        // email, and only accepts a fan_wall copy identical to the
-        // verified dedication. The batch makes both writes atomic.
-        // Public fields only: { name, message, status }, never email.
-        const batch = writeBatch(db);
-        batch.update(doc(db, 'dedications', id), {
+        // email. The admin approves it before it shows on the site.
+        await updateDoc(doc(db, 'dedications', id), {
           status: 'pendiente',
           verificationProof: token,
           verifiedAt: serverTimestamp(),
         });
 
-        // URLSearchParams already decodes percent-encoding.
-        const name = params.get('name');
-        const msg = params.get('msg');
-        if (name && msg) {
-          batch.set(doc(db, 'fan_wall', id), {
-            name,
-            message: msg,
-            status: 'pendiente',
-          });
-        }
-        await batch.commit();
-
-        showStatus('Dedication confirmed! Thanks for being part of Silicon Riot.', true);
+        showStatus('Dedication confirmed! It will appear on the site once the band approves it.', true);
       } catch (err) {
         console.warn('[Verify] update error:', err);
         showStatus('We could not confirm your dedication. The link may have expired or already been used.', false);

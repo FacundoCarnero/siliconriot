@@ -84,23 +84,12 @@ service cloud.firestore {
 
     // ─── Fan Wall (public ticker) ──────────────────────────
     // Lectura: pública (ticker del sitio para visitantes anónimos).
-    // Creación: solo como copia exacta de una dedication verificada
-    // (verify.html escribe ambas en el mismo batch, de ahí getAfter).
-    // Modificación: admin (sync de estados desde el panel).
+    // Escritura: solo admin. Aprobar una dedication en el panel crea
+    // su copia acá; ocultarla la borra.
     // SOLO datos públicos: { name, message, status } — sin email.
     match /fan_wall/{id} {
       allow read: if true;
-      function dedication() {
-        return getAfter(/databases/$(database)/documents/dedications/$(id)).data;
-      }
-
-      allow create: if request.resource.data.keys().hasOnly(['name', 'message', 'status'])
-        && request.resource.data.status == 'pendiente'
-        && dedication().status == 'pendiente'
-        && dedication().verificationProof is string
-        && request.resource.data.name == dedication().name
-        && request.resource.data.message == dedication().message;
-      allow update, delete: if isAdmin();
+      allow write: if isAdmin();
     }
 
     // ─── Albums ────────────────────────────────────────────

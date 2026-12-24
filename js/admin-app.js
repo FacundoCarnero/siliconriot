@@ -330,11 +330,11 @@ function listenVIPPasses() {
 
         vipHtml += `
           <tr>
-            <td>${data.passId || '—'}</td>
-            <td>${data.name || '—'}</td>
+            <td>${escHtml(data.passId) || '—'}</td>
+            <td>${escHtml(data.name) || '—'}</td>
             <td>${createdAt}</td>
             <td>
-              <button class="btn-sm btn-danger" data-pass-id="${docSnap.id}" onclick="deleteVIPPass('${docSnap.id}')">
+              <button class="btn-sm btn-danger" data-pass-id="${escHtml(docSnap.id)}" onclick="deleteVIPPass(this.dataset.passId)">
                 <i class="fa-solid fa-trash-can"></i>
               </button>
             </td>
@@ -343,8 +343,8 @@ function listenVIPPasses() {
         if (i < 5) {
           recentHtml += `
           <tr>
-            <td>${data.passId || '—'}</td>
-            <td>${data.name || '—'}</td>
+            <td>${escHtml(data.passId) || '—'}</td>
+            <td>${escHtml(data.name) || '—'}</td>
             <td>${createdAt}</td>
           </tr>`;
         }
@@ -382,8 +382,20 @@ window.deleteVIPPass = async (passId) => {
 // ─── Dedications (en tiempo real) ──────────────────────────
 let unsubDedications = null;
 let dedicationsData = []; // datos actuales para el copiado de nombres
+let unsubFanWall = null;
+let approvedIds = null; // ids visibles en el sitio; null = todavía sin cargar
 
 function listenDedications() {
+  // Una dedication está aprobada si existe su copia en fan_wall.
+  unsubFanWall = onSnapshot(
+    collection(db, 'fan_wall'),
+    (snapshot) => {
+      approvedIds = new Set(snapshot.docs.map((d) => d.id));
+      renderDedications();
+    },
+    (err) => console.warn('[Admin] Fan wall listener error:', err)
+  );
+
   unsubDedications = onSnapshot(
     query(collection(db, 'dedications'), orderBy('createdAt', 'desc')),
     (snapshot) => {
@@ -400,7 +412,7 @@ function listenDedications() {
       repairStoredCollabs();
     },
     (err) => {
-      if (dedicationList) dedicationList.innerHTML = `<tr><td colspan="7" class="empty-state">Error loading dedications.</td></tr>`;
+      if (dedicationList) dedicationList.innerHTML = `<tr><td colspan="8" class="empty-state">Error loading dedications.</td></tr>`;
       console.warn('[Admin] Dedications listener error:', err);
     }
   );
@@ -452,25 +464,32 @@ function renderDedications() {
 
     const isPublished = status === 'publicado';
     const trackOptions = dedicationTrackOptions(data.collabRef || null);
+    const isApproved = approvedIds?.has(data._id);
+    const approvalCell = !approvedIds
+      ? '—'
+      : isApproved
+        ? `<button class="btn btn-sm btn-ghost" onclick="setDedicationApproval(this, false)" title="Remove from the site"><i class="fa-solid fa-eye-slash"></i> Hide</button>`
+        : `<button class="btn btn-sm btn-gold-solid" onclick="setDedicationApproval(this, true)" title="Show on the site"><i class="fa-solid fa-check"></i> Approve</button>`;
 
     dedicationHtml += `
-      <tr>
+      <tr data-id="${escHtml(data._id)}">
         <td>${escHtml(data.name) || '—'}</td>
         <td>${escHtml(data.message) || '—'}</td>
         <td>${escHtml(data.email) || '—'}</td>
+        <td>${approvalCell}</td>
         <td>
-          <select class="status-select" onchange="setDedicationTrack('${data._id}', this.value)" ${isPublished ? '' : 'disabled'}>
+          <select class="status-select" onchange="setDedicationTrack(this.closest('tr').dataset.id, this.value)" ${isPublished ? '' : 'disabled'}>
             ${trackOptions}
           </select>
         </td>
         <td>
-          <select class="status-select" onchange="setDedicationStatus('${data._id}', this.value)">
+          <select class="status-select" onchange="setDedicationStatus(this.closest('tr').dataset.id, this.value)">
             ${statusOptions}
           </select>
         </td>
         <td>${createdAt}</td>
         <td>
-          <button class="btn-sm btn-danger" onclick="deleteDedication('${data._id}')">
+          <button class="btn-sm btn-danger" onclick="deleteDedication(this.closest('tr').dataset.id)">
             <i class="fa-solid fa-trash-can"></i>
           </button>
         </td>
@@ -480,7 +499,7 @@ function renderDedications() {
       recentHtml += `
       <tr>
         <td>${escHtml(data.name) || '—'}</td>
-        <td>${status === 'publicado' ? 'Published' : status === 'en produccion' ? 'In production' : 'Pending'}</td>
+        <td>${approvedIds && !isApproved ? 'Needs approval' : status === 'publicado' ? 'Published' : status === 'en produccion' ? 'In production' : 'Pending'}</td>
         <td>${createdAt}</td>
       </tr>`;
     }
@@ -489,7 +508,7 @@ function renderDedications() {
 
   if (!dedicationsData.length) {
     dedicationHtml =
-      '<tr><td colspan="7" class="empty-state">No dedications yet.</td></tr>';
+      '<tr><td colspan="8" class="empty-state">No dedications yet.</td></tr>';
     if (dashRecentDedications) dashRecentDedications.innerHTML = '<tr><td colspan="3" class="empty-state">No data yet.</td></tr>';
   } else if (dashRecentDedications) {
     dashRecentDedications.innerHTML = recentHtml;
@@ -501,6 +520,10 @@ function stopDedicationListener() {
   if (unsubDedications) {
     unsubDedications();
     unsubDedications = null;
+  }
+  if (unsubFanWall) {
+    unsubFanWall();
+    unsubFanWall = null;
   }
 }
 
@@ -540,6 +563,31 @@ async function addTrackInspiredBy(albumId, trackIdx, fanName) {
   await updateDoc(albumRef, { tracks: nextTracks });
 }
 
+// ─── Aprobar u ocultar una dedication en el sitio ──────────
+// Aprobar crea la copia pública en fan_wall (sin email); ocultar la
+// borra. Solo el admin puede escribir ahí (firestore.rules).
+window.setDedicationApproval = async (button, approve) => {
+  const id = button.closest('tr').dataset.id;
+  const dedication = dedicationsData.find((d) => d._id === id);
+  if (!dedication) return;
+  button.disabled = true;
+  try {
+    const ref = doc(db, 'fan_wall', id);
+    if (approve) {
+      await setDoc(ref, {
+        name: dedication.name || '',
+        message: dedication.message || '',
+        status: dedication.status || 'pendiente',
+      });
+    } else {
+      await deleteDoc(ref);
+    }
+  } catch (err) {
+    button.disabled = false;
+    alert('Error updating approval: ' + err.message);
+  }
+};
+
 // Expuesta al global porque es llamada desde el onchange del select.
 window.setDedicationStatus = async (id, status) => {
   try {
@@ -565,9 +613,8 @@ window.setDedicationStatus = async (id, status) => {
   }
 
   // Mirror the status into the public fan_wall copy so the ticker
-  // badge stays in sync. Ignore failures: the doc may not exist yet
-  // (dedications created before this feature) — the ticker still
-  // falls back to 'pendiente'.
+  // badge stays in sync. Not approved = no public copy to update.
+  if (!approvedIds?.has(id)) return;
   try {
     await updateDoc(doc(db, 'fan_wall', id), { status });
   } catch (err) {
