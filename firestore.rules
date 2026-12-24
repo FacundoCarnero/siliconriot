@@ -15,6 +15,7 @@ service cloud.firestore {
 
     // ─── Site Config: ADMIN (API Keys, Secrets) ─────────────
     // SOLO admin autenticado puede leer/escribir.
+    // verifySecret: mismo valor que el secret VERIFY_SECRET del Worker.
     // Acá viven: youtubeApiKey, youtubeChannelId, siteUrl,
     // spotifyClientId, spotifyClientSecret, spotifyArtistId
     match /site_config/general {
@@ -47,35 +48,58 @@ service cloud.firestore {
     // Lectura: solo admin (los fans no leen la lista).
     // Creación: pública (form del site).
     // Modificación: admin, o unauthenticated SOLO para flip
-    // sin_verificar → pendiente con token hash correcto.
+    // sin_verificar → pendiente con el token que el Worker mandó
+    // por mail: sha256("<id>:<email>:<verifySecret>").
     match /dedications/{id} {
+      function validProof() {
+        let secret = get(/databases/$(database)/documents/site_config/general).data.verifySecret;
+        return secret is string && secret.size() >= 32
+          && request.resource.data.verificationProof
+            == hashing.sha256(id + ':' + resource.data.email + ':' + secret).toHexString().lower();
+      }
+
       allow read: if isAdmin();
-      allow create: if request.resource.data.status == 'sin_verificar'
+      allow create: if request.resource.data.keys().hasOnly(
+          ['name', 'message', 'email', 'status', 'createdAt', 'source'])
+        && request.resource.data.status == 'sin_verificar'
         && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 40
         && request.resource.data.message is string
+        && request.resource.data.message.size() <= 200
         && request.resource.data.email is string
-        && request.resource.data.verificationTokenHash is string;
+        && request.resource.data.email.size() <= 254
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.source == 'web-public';
       allow delete: if isAdmin();
       allow update: if isAdmin() || (
-        request.resource.data.status == 'pendiente' &&
         resource.data.status == 'sin_verificar' &&
-        request.resource.data.verificationTokenHash == resource.data.verificationTokenHash &&
-        request.resource.data.name == resource.data.name &&
-        request.resource.data.message == resource.data.message &&
-        request.resource.data.email == resource.data.email
+        request.resource.data.status == 'pendiente' &&
+        request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['status', 'verificationProof', 'verifiedAt']) &&
+        request.resource.data.verifiedAt == request.time &&
+        validProof()
       );
     }
 
     // ─── Fan Wall (public ticker) ──────────────────────────
     // Lectura: pública (ticker del sitio para visitantes anónimos).
-    // Creación: pública (verify.html replica la dedication aquí).
+    // Creación: solo como copia exacta de una dedication verificada
+    // (verify.html escribe ambas en el mismo batch, de ahí getAfter).
     // Modificación: admin (sync de estados desde el panel).
     // SOLO datos públicos: { name, message, status } — sin email.
     match /fan_wall/{id} {
       allow read: if true;
-      allow create: if request.resource.data.status == 'pendiente'
-        && request.resource.data.name is string
-        && request.resource.data.message is string;
+      function dedication() {
+        return getAfter(/databases/$(database)/documents/dedications/$(id)).data;
+      }
+
+      allow create: if request.resource.data.keys().hasOnly(['name', 'message', 'status'])
+        && request.resource.data.status == 'pendiente'
+        && dedication().status == 'pendiente'
+        && dedication().verificationProof is string
+        && request.resource.data.name == dedication().name
+        && request.resource.data.message == dedication().message;
       allow update, delete: if isAdmin();
     }
 
