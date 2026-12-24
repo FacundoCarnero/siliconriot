@@ -771,6 +771,34 @@ section { position: relative; }
   font-variant-numeric: tabular-nums;
 }
 
+.disco-grid:has(details[open]) { align-items: start; }
+.disco-tracks .has-lyrics { display: block; }
+.has-lyrics summary {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  list-style: none;
+}
+.has-lyrics summary::-webkit-details-marker { display: none; }
+.has-lyrics summary:hover .track-name,
+.has-lyrics details[open] .track-name { color: var(--gold); }
+.has-lyrics summary:focus-visible { outline: 1px solid var(--gold); outline-offset: 3px; }
+.lyrics-toggle {
+  margin-right: 1rem;
+  color: var(--gold);
+  font-size: 0.65rem;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+.lyrics-toggle::after { content: ' +'; }
+.has-lyrics details[open] .lyrics-toggle::after { content: ' −'; }
+.track-lyrics {
+  padding: 1rem 0 0.6rem calc(24px + 0.6rem);
+  font-size: 0.85rem;
+  line-height: 1.7;
+}
+.track-lyrics p + p { margin-top: 1rem; }
+
 .disco-links {
   display: flex;
   gap: 0.5rem;
@@ -805,6 +833,7 @@ section { position: relative; }
 @media (max-width: 640px) {
   #discography { padding: 4rem 1.5rem; }
   .disco-card { padding: 1.5rem; }
+  .has-lyrics summary { min-height: 36px; }
 }
 
 /* ============================================================
@@ -1349,13 +1378,208 @@ body { padding-bottom: 40px; }
       <h3 class="disco-title">A Night in Neo-City</h3>
       <p class="disco-meta">2026 · 7 tracks · 24:27</p>
       <ul class="disco-tracks">
-        <li><span class="track-num">01</span><span class="track-name">Neon Fantasy</span><span class="track-len">2:44</span></li>
-        <li><span class="track-num">02</span><span class="track-name">Midnight Rider</span><span class="track-len">3:01</span></li>
-        <li><span class="track-num">03</span><span class="track-name">Digital Tears</span><span class="track-len">3:59</span></li>
-        <li><span class="track-num">04</span><span class="track-name">Velvet Thunder</span><span class="track-len">3:35</span></li>
-        <li><span class="track-num">05</span><span class="track-name">Streets of Chrome</span><span class="track-len">3:37</span></li>
-        <li><span class="track-num">06</span><span class="track-name">Razor Edge</span><span class="track-len">3:08</span></li>
-        <li><span class="track-num">07</span><span class="track-name">Final Frontier</span><span class="track-len">4:23</span></li>
+        <li class="has-lyrics"><details>
+          <summary><span class="track-num">01</span><span class="track-name">Neon Fantasy</span><span class="lyrics-toggle">Lyrics</span><span class="track-len">2:44</span></summary>
+          <div class="track-lyrics" lang="en">
+            <p>Walking through the shadows of the glass<br>
+Watching all the golden moments pass<br>
+No more looking back, we’re on the run<br>
+Chasing down the fire of the sun</p>
+            <p>Feel the thunder, hear the engines roar<br>
+We are knocking on the lightning’s door</p>
+            <p>We are fire in the eternity!<br>
+Screaming loud for all the world to see<br>
+Under neon lights, we take control<br>
+With the rhythm of a rebel soul</p>
+            <p>We are fire in the eternity!<br>
+Chasing dreams and wild destiny<br>
+Nothing stops us, we are bold and free<br>
+Living in a neon fantasy</p>
+          </div>
+        </details></li>
+        <li class="has-lyrics"><details>
+          <summary><span class="track-num">02</span><span class="track-name">Midnight Rider</span><span class="lyrics-toggle">Lyrics</span><span class="track-len">3:01</span></summary>
+          <div class="track-lyrics" lang="en">
+            <p>Engine screaming, chrome and steel<br>
+Broken glass beneath the wheel<br>
+The dashboard glow is my only friend<br>
+On a highway road that has no end</p>
+            <p>Black leather jacket and a heart of stone<br>
+I’m better off when I’m all alone<br>
+One more mile and I’m out of sight<br>
+Disappearing in the pale moonlight</p>
+            <p>Oh! Midnight Rider! Chasing the light<br>
+Burning the road in the dead of the night<br>
+Oh! Midnight Rider! Nowhere to go<br>
+Just me and the static on the radio</p>
+            <p>Neon shadows in the rearview mirror<br>
+The city’s ghost is getting clearer<br>
+I’m trading fuel for a peace of mind<br>
+Leaving the wreckage all far behind<br>
+Bright, bright, bright</p>
+            <p>The asphalt’s hot, the spark is bright<br>
+I’m the king of the dark, the lord of the light!<br>
+No red lights, no looking back!</p>
+            <p>Oh! Midnight Rider! Chasing the light<br>
+Burning the road in the dead of the night<br>
+Oh! Midnight Rider! Nowhere to go<br>
+Just me and the static on the radio</p>
+            <p>Into the night, I keep on rolling<br>
+Into the night, I keep on rolling<br>
+Into the night</p>
+          </div>
+        </details></li>
+        <li class="has-lyrics"><details>
+          <summary><span class="track-num">03</span><span class="track-name">Digital Tears</span><span class="lyrics-toggle">Lyrics</span><span class="track-len">3:59</span></summary>
+          <div class="track-lyrics" lang="en">
+            <p>Static on the radio, shadows on the wall<br>
+I’m waiting for a ghost to call<br>
+The neon rain is falling on the street<br>
+A bittersweet rhythm to the beat</p>
+            <p>I see your face in every glowing screen<br>
+The loneliest soul that I’ve ever been<br>
+Analog heart in a binary world<br>
+Just a lost and forgotten girl</p>
+            <p>Digital tears in a world made of stone<br>
+I’m dreaming of you, but I’m dancing alone<br>
+Signal is weak, but the feeling is strong<br>
+Where do the broken memories belong?</p>
+            <p>Glitched out memories, cold and blue<br>
+Searching for a trace of the real you<br>
+I’m a ghost trapped in your machine<br>
+Caught in the spaces in between</p>
+            <p>Disconnect!<br>
+Give me a sign!<br>
+I’m losing track of the finish line!<br>
+System crash, soul in flames<br>
+We’re just players in digital games!</p>
+            <p>Digital tears in a world made of stone<br>
+I’m dreaming of you, but I’m dancing<br>
+Dancing alone in the neon light<br>
+But the feeling is strong<br>
+Where do the broken memories belong?</p>
+            <p>Tears in a searching code<br>
+Goodbye<br>
+Digital tears<br>
+Digital tears<br>
+Tears in the code</p>
+          </div>
+        </details></li>
+        <li class="has-lyrics"><details>
+          <summary><span class="track-num">04</span><span class="track-name">Velvet Thunder</span><span class="lyrics-toggle">Lyrics</span><span class="track-len">3:35</span></summary>
+          <div class="track-lyrics" lang="en">
+            <p>Velvet Thunder!<br>
+Velvet Thunder!<br>
+Shake the ground!<br>
+Velvet Thunder!<br>
+We’re the only kings in this neon town<br>
+Velvet Thunder!<br>
+Hear the roar!<br>
+Leaving you begging and screaming for more!</p>
+            <p>Lock the door, turn it up to ten<br>
+The party’s starting all over again<br>
+Sparks are flying in the midnight air<br>
+We’ve got the power and we’ve got the flare</p>
+            <p>Can you feel the pulse? Can you feel the heat?<br>
+The rhythm is shaking the concrete street<br>
+No more rules and no more chains<br>
+Adrenaline is pumping through our veins!</p>
+            <p>Velvet Thunder! Shake the ground!<br>
+We’re the only kings in this neon town<br>
+Velvet Thunder! Hear the roar!<br>
+Leaving you begging and screaming for more!</p>
+            <p>Steel and leather, gold and chrome<br>
+This concrete jungle is our only home<br>
+No white flags and no retreat<br>
+Just the wild sound of the electric beat!</p>
+            <p>It’s taking over, it’s out of control!<br>
+Velvet lightning deep in your soul!</p>
+            <p>Velvet Thunder! Shake the ground!<br>
+We’re the only kings in this neon town<br>
+Velvet Thunder! Hear the roar!<br>
+Leaving you begging and screaming for more!</p>
+            <p>Velvet Thunder!</p>
+          </div>
+        </details></li>
+        <li class="has-lyrics"><details>
+          <summary><span class="track-num">05</span><span class="track-name">Streets of Chrome</span><span class="lyrics-toggle">Lyrics</span><span class="track-len">3:37</span></summary>
+          <div class="track-lyrics" lang="en">
+            <p>Run like a lightning, fast as a blade<br>
+Dodge all the shadows in the arcade<br>
+Mirrored glasses, a digital stare<br>
+The scent of ozone is thick in the air</p>
+            <p>The city is a circuit, the street is a wire<br>
+We’re fueled by the neon and burning with fire</p>
+            <p>Streets of Chrome! Under our feet<br>
+Where the machines and the renegades meet<br>
+Streets of Chrome! Shining so bright<br>
+We’re the electric kings of the night!</p>
+            <p>Silver highway, a river of light<br>
+Breaking the code in the middle of night<br>
+No more signal, just the engine’s scream<br>
+Living inside of a digital dream!</p>
+            <p>Velocity is breaking through the wall!<br>
+We’re the kings that will never fall!</p>
+            <p>Streets of Chrome! Under our feet<br>
+Where the machines and the renegades meet<br>
+Streets of Chrome! Shining so bright<br>
+We’re the electric kings of the night!</p>
+          </div>
+        </details></li>
+        <li class="has-lyrics"><details>
+          <summary><span class="track-num">06</span><span class="track-name">Razor Edge</span><span class="lyrics-toggle">Lyrics</span><span class="track-len">3:08</span></summary>
+          <div class="track-lyrics" lang="en">
+            <p>Danger is a friend I used to know<br>
+Living fast and dying slow<br>
+Diamonds in the dirt, stars in the rain<br>
+We’re the ones who never feel the pain</p>
+            <p>Higher, higher<br>
+Watch us climbing the mountain of glass<br>
+Watching the world and the shadows pass</p>
+            <p>Living on a razor edge tonight<br>
+We’re the diamonds in the purple light<br>
+Razor edge! Can’t you see?<br>
+This is where we’re meant to be!</p>
+            <p>Crashing through the static of the street<br>
+The city’s heart is skipping every beat<br>
+No safety net, no place to hide<br>
+Just the fire burning deep inside</p>
+            <p>Are you ready to fall?<br>
+Are you ready to fly?</p>
+            <p>Cutting through the dark like a silver flame<br>
+The world will never be the same!</p>
+            <p>Living on a razor edge tonight<br>
+We’re the diamonds in the pale moonlight<br>
+Razor edge! Can’t you see?<br>
+This is where we’re meant to be!</p>
+            <p>Razor<br>
+Razor<br>
+Razor</p>
+          </div>
+        </details></li>
+        <li class="has-lyrics"><details>
+          <summary><span class="track-num">07</span><span class="track-name">Final Frontier</span><span class="lyrics-toggle">Lyrics</span><span class="track-len">4:23</span></summary>
+          <div class="track-lyrics" lang="en">
+            <p>The sun is rising, the neon fades<br>
+We’re leaving all the masquerades<br>
+The echoes of the night still ring<br>
+To the rhythm of the songs we sing</p>
+            <p>The city is sleeping, the dream is done<br>
+But our legend has just begun</p>
+            <p>This is the final frontier!<br>
+We conquered the night and we conquered the fear<br>
+Final frontier! Under the sky<br>
+Where the electric spirits never die!</p>
+            <p>The asphalt’s cooling, the stars are gone<br>
+But we’re the ones who carry on<br>
+A pulse of light in the morning gray<br>
+We’ll live to fight another day</p>
+            <p>This is the final frontier!<br>
+We conquered the night and we conquered the fear<br>
+Final frontier! Under the sky<br>
+Where the electric spirits never die!</p>
+          </div>
+        </details></li>
       </ul>
       <div class="disco-links">
         <a href="https://open.spotify.com/intl-es/album/6wyKTUwsMbpDZLMLvhr3Gm" target="_blank" data-firebase-spotify onclick="notify('Opening Spotify...')"><i class="fa-brands fa-spotify"></i> Spotify</a>
