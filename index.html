@@ -17,17 +17,22 @@
     gtag('config', 'G-RK74R7434Y');
   </script>
 
-  <link rel="canonical" id="canonicalLink" href="">
+  <link rel="canonical" href="https://silicon-riot.com/">
   <meta property="og:type" content="website">
-  <meta property="og:url" id="ogUrl" content="">
+  <meta property="og:url" content="https://silicon-riot.com/">
   <meta property="og:title" content="SILICON RIOT">
   <meta property="og:description" content="80s Synth-Rock from the future.">
-  <meta property="og:image" id="ogImage" content="">
+  <meta property="og:site_name" content="Silicon Riot">
+  <meta property="og:image" content="https://silicon-riot.com/assets/og-image.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Silicon Riot logo">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:url" id="twUrl" content="">
+  <meta name="twitter:url" content="https://silicon-riot.com/">
   <meta name="twitter:title" content="SILICON RIOT">
   <meta name="twitter:description" content="80s Synth-Rock from the future.">
-  <meta name="twitter:image" id="twImage" content="">
+  <meta name="twitter:image" content="https://silicon-riot.com/assets/og-image.jpg">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -716,6 +721,7 @@ section { position: relative; }
 
 .disco-cover {
   width: 100%;
+  height: auto;
   aspect-ratio: 1 / 1;
   object-fit: cover;
   display: block;
@@ -1244,7 +1250,7 @@ body.overdrive .track-item.active {
 
   <!-- NAV -->
 <nav id="navbar">
-  <img src="assets/Logo%20Limpio%20HD.png" alt="Silicon Riot" class="nav-logo">
+  <img src="assets/logo-round.webp" alt="Silicon Riot" class="nav-logo">
   <button class="nav-toggle" onclick="toggleNav()" aria-label="Menu">
     <i class="fa-solid fa-bars"></i>
   </button>
@@ -1275,7 +1281,7 @@ body.overdrive .track-item.active {
 
   <p class="hero-sub" data-fb="heroTagline">Loud. Raw. Proud.</p>
 
-  <img src="assets/Silicon%20Riot%20Dorado.png" alt="SILICON RIOT" class="hero-logo-main">
+  <img src="assets/logo-gold.webp" alt="SILICON RIOT" class="hero-logo-main" width="1280" height="425" fetchpriority="high">
 
   <p data-fb="heroDescription" style="color: var(--white-dim); font-size: clamp(0.7rem, 1.2vw, 0.85rem); letter-spacing: 5px; text-transform: uppercase; font-weight: 300; margin-bottom: 1.8rem;">80s Stadium Grandeur &amp; AI Innovation</p>
 
@@ -1334,7 +1340,7 @@ body.overdrive .track-item.active {
       <div class="vinyl-disc" id="vinylDisc">
         <div class="vinyl-grooves"></div>
         <div class="vinyl-label-ring">
-          <img src="assets/album-cover.jpg" alt="A Night in Neo-City" id="vinylArt">
+          <img src="assets/album-cover.jpg" alt="A Night in Neo-City" id="vinylArt" loading="lazy">
         </div>
         <div class="vinyl-hole"></div>
       </div>
@@ -1393,7 +1399,7 @@ body.overdrive .track-item.active {
   <div class="disco-grid">
     <!-- Album 1 -->
     <div class="disco-card reveal">
-      <img src="assets/album-cover.jpg" alt="A Night in Neo-City" class="disco-cover">
+      <img src="assets/album-cover.jpg" alt="A Night in Neo-City" class="disco-cover" width="900" height="900" loading="lazy">
       <h3 class="disco-title">A Night in Neo-City</h3>
       <p class="disco-meta">2026 · 7 tracks · 24:27</p>
       <ul class="disco-tracks">
@@ -1415,7 +1421,7 @@ body.overdrive .track-item.active {
 
     <!-- Album 2 -->
     <div class="disco-card reveal">
-      <img src="assets/neon-ghosts-cover.jpg" alt="Neon Ghosts &amp; Iron Dreams" class="disco-cover">
+      <img src="assets/neon-ghosts-cover.jpg" alt="Neon Ghosts &amp; Iron Dreams" class="disco-cover" width="900" height="900" loading="lazy">
       <h3 class="disco-title">Neon Ghosts &amp; Iron Dreams</h3>
       <p class="disco-meta">2026 · 9 tracks · 31:47</p>
       <ul class="disco-tracks">
@@ -1548,7 +1554,7 @@ body.overdrive .track-item.active {
 
 <!-- FOOTER -->
 <footer>
-  <img src="assets/Logo%20Limpio%20HD.png" alt="Silicon Riot">
+  <img src="assets/logo-round.webp" alt="Silicon Riot">
   <p data-fb="footerText">&copy; 2026 Silicon Riot</p>
 </footer>
 
@@ -2085,21 +2091,6 @@ document.addEventListener('keydown', (e) => {
 })();
 
 // ==========================================
-// 13. GITHUB PAGES META
-// ==========================================
-(function() {
-  const origin = window.location.origin;
-  const path = window.location.pathname.replace(/\/$/, '') + '/';
-  const base = origin + path;
-  const img  = base + 'assets/Silicon%20Riot%20Dorado.png';
-  document.getElementById('canonicalLink')?.setAttribute('href', base);
-  document.getElementById('ogUrl')?.setAttribute('content', base);
-  document.getElementById('ogImage')?.setAttribute('content', img);
-  document.getElementById('twUrl')?.setAttribute('content', base);
-  document.getElementById('twImage')?.setAttribute('content', img);
-})();
-
-// ==========================================
 // 14. VIP PRESS PASS GENERATOR (Fix Overlap & Logo Redondo)
 // ==========================================
 function openVipModal() {
@@ -2134,8 +2125,8 @@ function generatePass() {
 
   // Cargamos el logo principal y el logo redondito al mismo tiempo
   Promise.all([
-    loadImage('assets/Silicon%20Riot%20Dorado.png'),
-    loadImage('assets/Logo%20Limpio%20HD.png')
+    loadImage('assets/logo-gold.webp'),
+    loadImage('assets/logo-round.webp')
   ]).then(([logoImg, roundLogoImg]) => {
 
     // 1. Fondo principal
