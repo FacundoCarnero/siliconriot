@@ -91,7 +91,6 @@ body {
 .scanlines.hidden { display: none; }
 
 .crt-btn {
-  position: fixed; bottom: 16px; left: 16px; z-index: 9999;
   background: none; border: none;
   color: var(--white-dim2); font-size: 0.6rem;
   font-family: 'Inter', sans-serif; letter-spacing: 2px;
@@ -1005,117 +1004,65 @@ body.overdrive .track-item.active {
 }
 
 /* ============================================================
-   NEO-CITY RADIO — floating widget
+   BOTTOM BAR — CRT toggle + Neo-City Radio
+   The body reserves its height, so it never hides content.
    ============================================================ */
-.radio-widget {
-  position: fixed; bottom: 32px; right: 48px;
+body { padding-bottom: 40px; }
+
+.bottom-bar {
+  position: fixed; bottom: 0; left: 0; right: 0;
   z-index: 9995;
-  display: flex; flex-direction: column;
-  align-items: center; gap: 8px;
+  height: 40px;
+  padding: 0 2rem;
+  display: flex; align-items: center; justify-content: space-between;
+  background: var(--black);
+  border-top: 1px solid rgba(212,168,67,0.12);
+}
+
+.radio-widget {
+  height: 100%;
+  display: flex; align-items: center; gap: 10px;
+  background: none; border: none; padding: 0 8px;
+  color: var(--white-dim);
+  font-family: 'Inter', sans-serif;
+  font-size: 0.65rem; font-weight: 500;
+  letter-spacing: 2px; text-transform: uppercase;
   cursor: pointer;
-  user-select: none;
   -webkit-tap-highlight-color: transparent;
-  transition: opacity 0.4s ease;
+  transition: color 0.3s ease;
 }
-.radio-widget:hover { opacity: 1; }
+.radio-widget:hover { color: var(--gold); }
+.radio-widget:focus-visible { outline: 1px solid var(--gold); outline-offset: -4px; }
 
-/* Radar disc container */
-.radio-disc {
+.radio-dot {
   position: relative;
-  width: 112px; height: 112px;
-  display: flex; align-items: center; justify-content: center;
-}
-
-/* Pulse rings */
-.radio-ring {
-  position: absolute;
-  inset: 0;
+  width: 24px; height: 24px;
   border-radius: 50%;
-  border: 2.5px solid var(--gold-dim);
-  opacity: 0;
-  animation: radioPulse 2.8s ease-out infinite;
+  border: 1px solid currentColor;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.6rem;
 }
-.radio-ring.d1 { animation-delay: 0.9s; }
-.radio-ring.d2 { animation-delay: 1.8s; }
+.radio-ring {
+  position: absolute; inset: -1px;
+  border-radius: 50%;
+  border: 1px solid var(--gold);
+  opacity: 0;
+}
+.radio-status { min-width: 4.8em; text-align: left; font-weight: 600; }
 
 @keyframes radioPulse {
   0%   { transform: scale(1); opacity: 0.7; }
-  100% { transform: scale(1.7); opacity: 0; }
+  100% { transform: scale(1.5); opacity: 0; }
 }
 
-/* Center dot — the actual icon area */
-.radio-dot {
-  position: relative; z-index: 1;
-  width: 88px; height: 88px;
-  border-radius: 50%;
-  background: var(--black-2);
-  border: 2.5px solid var(--gold-dim2);
-  display: flex; align-items: center; justify-content: center;
-  color: var(--gold-dim);
-  font-size: 2rem;
-  transition: all 0.3s ease;
-  box-shadow: 0 0 24px rgba(212,168,67,0.06);
-}
-.radio-widget:hover .radio-dot {
-  border-color: var(--gold);
-  color: var(--gold);
-  box-shadow: 0 0 40px rgba(212,168,67,0.12);
-}
-
-/* Label below dot */
-.radio-label {
-  text-align: center;
-  line-height: 1.2;
-}
-.radio-word {
-  display: block;
-  font-size: 0.9rem;
-  letter-spacing: 4px;
-  color: var(--white-dim2);
-  text-transform: uppercase;
-  font-weight: 500;
-}
-.radio-status {
-  display: block;
-  font-size: 1rem;
-  letter-spacing: 3px;
-  text-transform: uppercase;
-  font-weight: 600;
-  transition: color 0.3s ease;
-}
-
-/* ─── STATES ─────────────────────────────────────────────── */
-
-/* OFF — idle */
-.radio-widget[data-state="off"] .radio-ring { display: none; }
-.radio-widget[data-state="off"] .radio-dot { border-color: var(--black-3); color: var(--white-dim2); background: var(--black-2); }
-.radio-widget[data-state="off"] .radio-status { color: var(--white-dim2); }
-
-/* LOADING — slow breathing */
-.radio-widget[data-state="loading"] .radio-ring { animation: radioPulse 4s ease-out infinite; opacity: 0.3; }
-.radio-widget[data-state="loading"] .radio-dot { border-color: var(--gold-dim2); color: var(--gold-dim); }
+.radio-widget[data-state="loading"] .radio-dot,
 .radio-widget[data-state="loading"] .radio-status { color: var(--gold-dim); }
-
-/* LIVE — full pulse */
-.radio-widget[data-state="live"] .radio-dot { border-color: var(--gold); color: var(--gold); box-shadow: 0 0 40px rgba(212,168,67,0.2); }
+.radio-widget[data-state="live"] .radio-dot,
 .radio-widget[data-state="live"] .radio-status { color: var(--gold); }
+.radio-widget[data-state="live"] .radio-ring { animation: radioPulse 2.4s ease-out infinite; }
 
-/* MUTED — still, dim */
-.radio-widget[data-state="muted"] .radio-ring { display: none; }
-.radio-widget[data-state="muted"] .radio-dot { border-color: var(--white-dim2); color: var(--white-dim2); opacity: 0.45; }
-.radio-widget[data-state="muted"] .radio-status { color: var(--white-dim2); }
-
-/* Responsive — smaller on mobile */
 @media (max-width: 640px) {
-  .radio-widget { bottom: 16px; right: 24px; }
-  .radio-disc { width: 80px; height: 80px; }
-  .radio-dot { width: 64px; height: 64px; font-size: 1.4rem; }
-  .radio-word { font-size: 0.7rem; }
-  .radio-status { font-size: 0.8rem; }
-  @keyframes radioPulse {
-    0%   { transform: scale(1); opacity: 0.7; }
-    100% { transform: scale(1.4); opacity: 0; }
-  }
+  .bottom-bar { padding: 0 1rem; }
 }
 
 /* ============================================================
@@ -1246,7 +1193,6 @@ body.overdrive .track-item.active {
 <div class="noise"></div>
 <div class="scanlines" id="scanlinesLayer"></div>
 <div class="toast-container" id="toastContainer"></div>
-<button class="crt-btn" id="crtBtn" onclick="toggleCRT()">CRT: ON</button>
 
   <!-- NAV -->
 <nav id="navbar">
@@ -1536,20 +1482,14 @@ body.overdrive .track-item.active {
   </div>
 </div>
 
-<!-- NEO-CITY RADIO — floating widget -->
-<div id="radioWidget" class="radio-widget" data-state="off" onclick="handleRadioClick(event)">
-  <div class="radio-disc">
-    <div class="radio-ring"></div>
-    <div class="radio-ring d1"></div>
-    <div class="radio-ring d2"></div>
-    <div class="radio-dot">
-      <i class="fa-solid fa-tower-broadcast"></i>
-    </div>
-  </div>
-  <div class="radio-label">
-    <span class="radio-word">RADIO</span>
+<!-- BOTTOM BAR — CRT toggle + Neo-City Radio -->
+<div class="bottom-bar">
+  <button class="crt-btn" id="crtBtn" onclick="toggleCRT()">CRT: ON</button>
+  <button type="button" id="radioWidget" class="radio-widget" data-state="off" onclick="handleRadioClick()" aria-label="Radio: off. Turn on">
+    <span class="radio-dot"><span class="radio-ring"></span><i class="fa-solid fa-tower-broadcast"></i></span>
+    <span>Radio</span>
     <span class="radio-status" id="radioStatus">OFF</span>
-  </div>
+  </button>
 </div>
 
 <!-- FOOTER -->
@@ -1701,6 +1641,8 @@ window.__setPublicAlbums = function (loaded) {
 };
 
 let ytPlayer = null;
+let ytReady = false;
+let playWhenReady = false; // Play was clicked before the player loaded
 let previewTimer = null;
 let previewEndTimer = null;
 let previewEnding = false;
@@ -1805,7 +1747,14 @@ function buildYT() {
       fs: 0, playsinline: 1,
     },
     events: {
-      onReady: () => changeVolume(parseFloat(document.getElementById('volumeSlider').value)),
+      onReady: () => {
+        ytReady = true;
+        changeVolume(parseFloat(document.getElementById('volumeSlider').value));
+        if (playWhenReady) {
+          playWhenReady = false;
+          toggleAudio();
+        }
+      },
       onStateChange: onYTState,
     },
   });
@@ -1817,15 +1766,20 @@ function onYTState(e) {
     playIcon.className = 'fa-solid fa-pause';
     vDisc.classList.add('spin');
     startPreviewTimer();
-    // Mute radio while preview is playing
-    muteRadio();
+    // Silence the radio while a preview is playing
+    duckRadio();
   } else if (e.data === YT.PlayerState.PAUSED || e.data === YT.PlayerState.ENDED) {
     playBtn.classList.remove('playing');
     playIcon.className = 'fa-solid fa-play';
     vDisc.classList.remove('spin');
     stopPreviewTimer();
-    // Restore radio when preview stops
-    unmuteRadio();
+    // Bring the radio back, unless the user muted it
+    unduckRadio();
+  } else if (e.data === YT.PlayerState.BUFFERING) {
+    clearTimeout(unduckTimer);
+  } else {
+    // Track changed or stopped without a PAUSED event
+    unduckRadio();
   }
 }
 
@@ -1959,11 +1913,13 @@ function nextTrack(e) { if (e) e.stopPropagation(); const p = playlist(); loadTr
 // ==========================================
 function toggleAudio(e) {
   if (e) e.stopPropagation();
-  const t = currentTrack();
-
   initYT(() => {
+    const t = currentTrack();
     buildYT();
-    if (!ytPlayer || !ytPlayer.getPlayerState) return;
+    if (!ytReady) {
+      playWhenReady = true;
+      return;
+    }
 
     const state = ytPlayer.getPlayerState();
     const vid = ytPlayer.getVideoData ? ytPlayer.getVideoData().video_id : null;
@@ -2067,28 +2023,6 @@ document.addEventListener('keydown', (e) => {
     }
   } else { ki = 0; }
 });
-
-// ==========================================
-// 12. FIRST INTERACTION — RADIO AUTO-START
-// ==========================================
-// La radio 24/7 arranca con la primera interacción
-// del usuario (clic en cualquier lado o scroll).
-// El reproductor de álbumes NO se toca — arranca
-// solo cuando el usuario pulsa play.
-(function startRadioOnFirstInteraction() {
-  const start = () => {
-    // Cargar el API de YouTube (lo necesita la radio),
-    // sin tocar el reproductor de álbumes.
-    initYT(() => {});
-    initRadio();
-    window.removeEventListener('click', start);
-    window.removeEventListener('scroll', start);
-    window.removeEventListener('touchstart', start);
-  };
-  window.addEventListener('click', start);
-  window.addEventListener('scroll', start);
-  window.addEventListener('touchstart', start);
-})();
 
 // ==========================================
 // 14. VIP PRESS PASS GENERATOR (Fix Overlap & Logo Redondo)
@@ -2274,40 +2208,78 @@ async function submitDedication() {
 }
 
 // ==========================================
-// 15. NEO-CITY RADIO 24/7 — floating stream
+// 15. NEO-CITY RADIO 24/7
 // ==========================================
+// Starts only when the user clicks its button. Two separate reasons
+// can silence it: the user's own mute, and a preview being played.
+// Ending a preview never overrides the user's mute.
 const RADIO_LIVESTREAM_ID = 'qTno19hR7U8';
+const RADIO_START_TIMEOUT_MS = 12000;
 let radioPlayer = null;
-let radioMuted = false;
+let radioReady = false;
 let radioStarted = false;
+let radioMuted = false;
+let radioDucked = false;
+let unduckTimer = null;
+let radioStartTimer = null;
 
 function updateRadioUI(state) {
   const w = document.getElementById('radioWidget');
-  const s = document.getElementById('radioStatus');
-  if (!w || !s) return;
   w.dataset.state = state;
-  const labels = { off: 'OFF', loading: 'LOADING', live: 'LIVE', muted: 'MUTED' };
-  s.textContent = labels[state] || state.toUpperCase();
+  document.getElementById('radioStatus').textContent = state.toUpperCase();
+  const action = { off: 'Turn on', loading: 'Please wait', live: 'Mute', muted: 'Unmute' }[state];
+  w.setAttribute('aria-label', 'Radio: ' + state + '. ' + action);
 }
 
-function initRadio() {
-  if (radioStarted) return;
-  radioStarted = true;
-  updateRadioUI('loading');
+// Applies both silence reasons to the player and the button.
+function syncRadio() {
+  if (!radioReady) return;
+  const silent = radioMuted || radioDucked;
+  if (silent) radioPlayer.mute(); else radioPlayer.unMute();
+  const state = radioPlayer.getPlayerState();
+  if (state === YT.PlayerState.PLAYING) {
+    clearTimeout(radioStartTimer);
+    updateRadioUI(silent ? 'muted' : 'live');
+  } else if (state === YT.PlayerState.BUFFERING) {
+    updateRadioUI('loading');
+  } else if (state === YT.PlayerState.PAUSED) {
+    updateRadioUI('off');
+  }
+}
 
-  // Create hidden container for the radio stream player
+function resetRadio(msg) {
+  clearTimeout(radioStartTimer);
+  if (radioPlayer && radioPlayer.destroy) radioPlayer.destroy();
+  document.getElementById('radioPlayer')?.remove();
+  radioPlayer = null;
+  radioReady = false;
+  radioStarted = false;
+  updateRadioUI('off');
+  if (msg) notify(msg);
+}
+
+function startRadio() {
+  radioStarted = true;
+  radioMuted = false;
+  updateRadioUI('loading');
+  // Blocked API, blocked autoplay or no connection: allow a retry.
+  radioStartTimer = setTimeout(() => resetRadio('Radio unavailable. Try again.'), RADIO_START_TIMEOUT_MS);
+
   const el = document.createElement('div');
   el.id = 'radioPlayer';
   el.style.cssText = 'position:fixed;top:-9999px;left:-9999px;width:1px;height:1px;opacity:0;pointer-events:none;';
   document.body.appendChild(el);
 
-  // Wait for YT API to be ready (it's loaded by initYT / buildYT)
+  // Don't replace the callback of a preview that is already loading the API.
+  if (!window.onYouTubeIframeAPIReady) initYT(() => {});
+
   const tryCreate = () => {
+    if (!el.isConnected) return; // timed out
     if (typeof YT === 'undefined' || !YT.Player) {
       setTimeout(tryCreate, 300);
       return;
     }
-    radioPlayer = new YT.Player('radioPlayer', {
+    radioPlayer = new YT.Player(el, {
       height: '1', width: '1',
       videoId: RADIO_LIVESTREAM_ID,
       playerVars: {
@@ -2317,53 +2289,61 @@ function initRadio() {
       },
       events: {
         onReady: () => {
+          radioReady = true;
           radioPlayer.setVolume(25);
-          updateRadioUI('live');
+          syncRadio();
         },
         onStateChange: (e) => {
-          if (e.data === YT.PlayerState.BUFFERING) {
-            updateRadioUI('loading');
-          } else if (e.data === YT.PlayerState.PLAYING) {
-            updateRadioUI(radioMuted ? 'muted' : 'live');
-          } else if (e.data === YT.PlayerState.ENDED) {
-            // Livestream ended — try reloading
+          if (e.data === YT.PlayerState.ENDED) {
             radioPlayer.loadVideoById(RADIO_LIVESTREAM_ID);
+          } else {
+            syncRadio();
           }
         },
+        onError: () => resetRadio('Radio unavailable. Try again.'),
       },
     });
   };
   tryCreate();
 }
 
-function muteRadio() {
-  if (radioPlayer && radioPlayer.mute) {
-    radioPlayer.mute();
+function duckRadio() {
+  clearTimeout(unduckTimer);
+  radioDucked = true;
+  syncRadio();
+}
+
+// Short delay so the radio doesn't blip between two previews.
+function unduckRadio() {
+  clearTimeout(unduckTimer);
+  unduckTimer = setTimeout(() => {
+    radioDucked = false;
+    syncRadio();
+  }, 1500);
+}
+
+function handleRadioClick() {
+  const state = document.getElementById('radioWidget').dataset.state;
+  if (state === 'loading') return;
+  if (state === 'live') {
     radioMuted = true;
-    updateRadioUI('muted');
-  }
-}
-
-function unmuteRadio() {
-  if (radioPlayer && radioPlayer.unMute) {
-    radioPlayer.unMute();
-    radioMuted = false;
-    updateRadioUI('live');
-  }
-}
-
-function handleRadioClick(e) {
-  e.stopPropagation();
-  if (!radioStarted) {
-    initRadio();
+    syncRadio();
     return;
   }
-  // Toggle manual mute
-  if (radioMuted) {
-    unmuteRadio();
-  } else {
-    muteRadio();
+
+  // Off or muted: the user wants to hear the radio, so stop any preview.
+  clearTimeout(unduckTimer);
+  radioDucked = false;
+  radioMuted = false;
+  if (ytPlayer && ytPlayer.pauseVideo && ytPlayer.getPlayerState() === YT.PlayerState.PLAYING) {
+    ytPlayer.pauseVideo();
   }
+  if (!radioStarted) {
+    startRadio();
+    return;
+  }
+  if (radioPlayer.getPlayerState() !== YT.PlayerState.PLAYING) radioPlayer.playVideo();
+  syncRadio();
 }
 
 renderAlbumTabs();
